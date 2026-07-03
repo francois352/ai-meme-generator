@@ -20,8 +20,7 @@ class TestExtractMemeImageUrl:
 
     def test_prefers_direct_image_url_over_page_url(self):
         text = (
-            "Page: https://imgflip.com/i/abc123 "
-            "Image: https://i.imgflip.com/abc123.jpg"
+            "Page: https://imgflip.com/i/abc123 Image: https://i.imgflip.com/abc123.jpg"
         )
         result = extract_meme_image_url(text)
         assert result == "https://i.imgflip.com/abc123.jpg"
@@ -42,6 +41,14 @@ class TestExtractMemeImageUrl:
             "The meme shows a funny take on debugging."
         )
         assert extract_meme_image_url(text) == "https://i.imgflip.com/9m2k4x.jpg"
+
+    def test_extracts_www_page_url_and_converts_to_image(self):
+        text = "Generated meme: https://www.imgflip.com/i/abc123"
+        assert extract_meme_image_url(text) == "https://i.imgflip.com/abc123.jpg"
+
+    def test_extracts_page_url_with_query_string(self):
+        text = "Generated meme: https://imgflip.com/i/abc123?utm_source=share"
+        assert extract_meme_image_url(text) == "https://i.imgflip.com/abc123.jpg"
 
     def test_ignores_unrelated_urls(self):
         text = "Check out https://example.com/meme and https://google.com"

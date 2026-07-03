@@ -51,7 +51,7 @@
 - [x] Download button for generated memes
 - [x] Environment variable support (.env)
 - [x] Advanced settings (retries, headless toggle)
-- [x] Unit tests (18 passing)
+- [x] Unit tests (23 passing)
 - [x] Dockerfile (multi-stage, non-root, health check)
 - [x] Modular architecture (config, generator, ui, app)
 

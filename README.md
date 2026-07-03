@@ -70,13 +70,20 @@ src/
 tests/
   test_config.py
   test_url_extraction.py
+  test_generator.py
+  test_ui.py
 ```
 
 ## Development
 
 ```bash
 # Run tests
+pip install -e ".[dev]"
 python -m pytest tests/ -v
+
+# Run lint and format checks
+python -m ruff check src tests
+python -m ruff format --check src tests
 
 # Run with visible browser (for debugging)
 # Uncheck "Run browser headless" in Advanced Settings

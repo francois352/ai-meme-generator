@@ -42,11 +42,11 @@ def inject_css() -> None:
     )
 
 
-def render_sidebar() -> tuple[str, str, int, bool]:
+def render_sidebar() -> tuple[str, str, int, int, bool]:
     """Render the sidebar with model selection and settings.
 
     Returns:
-        Tuple of (model_choice, api_key, max_failures, headless).
+        Tuple of (model_choice, api_key, max_failures, max_steps, headless).
     """
     with st.sidebar:
         st.markdown(
@@ -79,13 +79,20 @@ def render_sidebar() -> tuple[str, str, int, bool]:
                 value=5,
                 help="How many times the agent retries before giving up",
             )
+            max_steps = st.slider(
+                "Max browser steps",
+                min_value=5,
+                max_value=100,
+                value=30,
+                help="Maximum number of browser steps per generation",
+            )
             headless = st.checkbox(
                 "Run browser headless",
                 value=True,
                 help="Uncheck to see the browser window (useful for debugging)",
             )
 
-    return model_choice, api_key, max_failures, headless
+    return model_choice, api_key, max_failures, max_steps, headless
 
 
 def render_meme_result(meme_url: str, query: str) -> None:
@@ -107,7 +114,10 @@ def render_meme_result(meme_url: str, query: str) -> None:
                     mime="image/jpeg",
                 )
         except requests.RequestException:
-            pass
+            st.warning(
+                "Meme generated, but the download button could not be prepared. "
+                "Use the ImgFlip link instead."
+            )
 
     # Save to session history
     if "meme_history" not in st.session_state:
@@ -131,8 +141,6 @@ def render_meme_history() -> None:
     st.subheader("Meme History")
 
     for item in reversed(st.session_state.meme_history):
-        with st.expander(
-            f"{item['timestamp']} - {item['query'][:60]}..."
-        ):
+        with st.expander(f"{item['timestamp']} - {item['query'][:60]}..."):
             st.image(item["url"], use_container_width=True)
             st.markdown(f"[Open in ImgFlip]({item['url']})")

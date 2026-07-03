@@ -8,10 +8,11 @@ from __future__ import annotations
 
 import logging
 import re
+from typing import TYPE_CHECKING
 
-from browser_use import Agent, Browser
-from langchain_anthropic import ChatAnthropic
-from langchain_openai import ChatOpenAI
+if TYPE_CHECKING:
+    from langchain_anthropic import ChatAnthropic
+    from langchain_openai import ChatOpenAI
 
 from src.config import MODEL_REGISTRY, AgentConfig
 
@@ -23,6 +24,9 @@ def create_llm(
     api_key: str,
 ) -> ChatOpenAI | ChatAnthropic:
     """Create the appropriate LangChain LLM based on the selected model."""
+    from langchain_anthropic import ChatAnthropic
+    from langchain_openai import ChatOpenAI
+
     config = MODEL_REGISTRY[model_choice]
 
     if model_choice == "Claude":
@@ -58,7 +62,7 @@ def extract_meme_image_url(text: str | None) -> str | None:
         return direct_match.group(0)
 
     # Try page URL and convert to image URL
-    page_match = re.search(r"https://imgflip\.com/i/(\w+)", text)
+    page_match = re.search(r"https://(?:www\.)?imgflip\.com/i/(\w+)", text)
     if page_match:
         meme_id = page_match.group(1)
         return f"https://i.imgflip.com/{meme_id}.jpg"
@@ -98,6 +102,8 @@ async def generate_meme(
 
     logger.info("Starting meme generation | model=%s | query=%s", model_choice, query)
 
+    from browser_use import Agent, Browser
+
     llm = create_llm(model_choice, api_key)
     config = MODEL_REGISTRY[model_choice]
     task_description = TASK_TEMPLATE.format(query=query)
@@ -114,7 +120,7 @@ async def generate_meme(
     )
 
     try:
-        history = await agent.run()
+        history = await agent.run(max_steps=agent_config.max_steps)
 
         final_result = history.final_result()
         logger.info(

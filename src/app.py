@@ -48,7 +48,7 @@ def main() -> None:
     )
 
     # Render sidebar and get user selections
-    model_choice, api_key, max_failures, headless = render_sidebar()
+    model_choice, api_key, max_failures, max_steps, headless = render_sidebar()
 
     # Main content
     st.markdown(
@@ -58,7 +58,10 @@ def main() -> None:
 
     query = st.text_input(
         "Meme Idea Input",
-        placeholder="Example: 'Developers debugging at 3am while the bug was a missing semicolon'",
+        placeholder=(
+            "Example: 'Developers debugging at 3am while the bug was a "
+            "missing semicolon'"
+        ),
         label_visibility="collapsed",
     )
 
@@ -72,6 +75,7 @@ def main() -> None:
 
         agent_config = AgentConfig(
             max_failures=max_failures,
+            max_steps=max_steps,
             headless=headless,
         )
 
